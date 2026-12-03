@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Check Wall Online – Free Maze Board Game</title>
+<meta name="description" content="Play Check Wall free in your browser: race your pawn to the far side and block your rival with walls. Daily Challenge, Blitz and boss battles. Get the app on Google Play for online 1v1.">
+<link rel="icon" href="icon.png">
+<link rel="canonical" href="https://oware-junior.github.io/portfolio/check-wall/play/">
+<!--
+  ADS (Google AdSense display ads in the side column, like chess.com).
+  Turned OFF until the AdSense account is active again and this site is
+  approved. To turn on: set ADS_ENABLED = true below, put the real ad unit
+  slot IDs in the <ins> tags, and add the AdSense script:
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3960268263986947" crossorigin="anonymous"></script>
+-->
+<style>
+  :root {
+    --bg: #05051a; --panel: #0d0f33; --line: #23267a; --text: #e8e8ff; --muted: #9ea2d6;
+    --yellow: #ffe600; --cyan: #00f0ff; --pink: #ff4fd8; --green: #39ff14;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: radial-gradient(1200px 700px at 50% 0%, #1b1e63 0%, var(--bg) 60%);
+    color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  header {
+    display: flex; align-items: center; gap: 12px; padding: 10px 20px;
+    border-bottom: 1px solid var(--line); background: rgba(5, 5, 26, .7);
+  }
+  header img { width: 38px; height: 38px; border-radius: 10px; }
+  header h1 { font-size: 22px; letter-spacing: 1px; color: var(--yellow); text-shadow: 0 0 12px rgba(255,230,0,.5); }
+  header .tag { color: var(--cyan); font-size: 13px; letter-spacing: 2px; }
+  header .spacer { flex: 1; }
+  .play-btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px;
+    background: var(--yellow); color: #05051a; font-weight: 800; text-decoration: none; font-size: 14px;
+  }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; padding: 16px 20px; }
+  .side { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+  .side.left { align-items: flex-end; }
+  .side.right { align-items: flex-start; }
+  .card { width: 300px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .card h2 { font-size: 15px; letter-spacing: 1px; color: var(--cyan); margin-bottom: 8px; }
+  .card p, .card li { color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .card ul { padding-left: 18px; }
+  .card b { color: var(--text); }
+  /* The game: a wide, comfortable "phone" in the middle. Never thinner than
+     420px (so nothing wraps or overlaps), up to 560px on big screens. */
+  .game {
+    height: 100%; width: clamp(420px, 66vh, 560px);
+    border-radius: 18px; overflow: hidden; border: 2px solid var(--line);
+    box-shadow: 0 0 40px rgba(0, 240, 255, .15);
+  }
+  .game iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
+  /* Ad column: a standard 300x600 "half page" unit, beside the game. */
+  .ad { width: 300px; height: 600px; max-height: 100%; }
+  .ad-placeholder {
+    width: 100%; height: calc(100% - 20px); border: 2px dashed var(--line); border-radius: 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    color: var(--muted); font-size: 13px; text-align: center; padding: 20px;
+  }
+  .ad-label { font-size: 11px; color: var(--muted); letter-spacing: 1px; margin-bottom: 4px; height: 16px; }
+  /* Medium screens: drop the info column, keep game + a slimmer 160x600 ad. */
+  @media (max-width: 1250px) {
+    .side.left { display: none; }
+    main { grid-template-columns: 1fr auto 1fr; }
+    main::before { content: ""; }
+  }
+  @media (max-width: 1250px) and (min-width: 901px) {
+    .ad { width: 160px; }
+  }
+  /* Small screens: no side columns; the game stays a centred phone shape. */
+  @media (max-width: 900px) {
+    .side { display: none; }
+    main { display: flex; justify-content: center; padding: 10px; }
+    main::before { content: none; }
+  }
+  /* Phones / very narrow windows: the game fills the whole window. */
+  @media (max-width: 600px) {
+    main { padding: 0; }
+    .game { width: 100%; height: 100%; border-radius: 0; border: 0; box-shadow: none; }
+    header { padding: 8px 14px; }
+    header .tag { display: none; }
+    header h1 { font-size: 18px; }
+    .play-btn { padding: 7px 12px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <img src="icon.png" alt="">
+  <div>
+    <h1>CHECK WALL</h1>
+    <div class="tag">RACE. BLOCK. WIN.</div>
+  </div>
+  <div class="spacer"></div>
+  <a class="play-btn" href="https://play.google.com/store/apps/details?id=com.juniorkofi.checkwall" target="_blank" rel="noopener">▶ Get it on Google Play</a>
+</header>
+<main>
+  <aside class="side left">
+    <div class="card">
+      <h2>HOW TO PLAY</h2>
+      <ul>
+        <li>On your turn, <b>move</b> your pawn one square or <b>place a wall</b>.</li>
+        <li>Walls slow your rival down but can never trap them.</li>
+        <li><b>First to the far side wins!</b></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>IN THE FREE APP</h2>
+      <p>Ranked <b>online 1v1</b>, friends &amp; rematches, the global leaderboard, and sharing your game as a video.</p>
+    </div>
+  </aside>
+
+  <div class="game">
+    <iframe src="app/" title="Check Wall game" allow="autoplay; fullscreen"></iframe>
+  </div>
+
+  <aside class="side right">
+    <div class="ad">
+      <div class="ad-label">ADVERTISEMENT</div>
+      <!-- Real ad (when enabled):
+      <ins class="adsbygoogle" style="display:block;width:300px;height:600px"
+           data-ad-client="ca-pub-3960268263986947" data-ad-slot="REPLACE_WITH_SLOT_ID"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      -->
+      <div class="ad-placeholder">
+        <b>Ad space · 300 × 600</b>
+        <span>Google AdSense display ads show here, beside the game, once the AdSense account is active again.</span>
+      </div>
+    </div>
+  </aside>
+</main>
+</body>
+</html>
