@@ -35,8 +35,8 @@ if (!window._flutter) {
 }
 _flutter.buildConfig = {"engineRevision":"42d3d75a56efe1a2e9902f52dc8006099c45d937","builds":[{"compileTarget":"dart2js","renderer":"canvaskit","mainJsPath":"main.dart.js"},{}],"useLocalCanvasKit":true};
 
-_flutter.loader.load({
-  serviceWorkerSettings: {
-    serviceWorkerVersion: "3036275825" /* Flutter's service worker is deprecated and will be removed in a future Flutter release. */
-  }
-});
+
+// No Flutter service worker (it is deprecated). The website registers its own
+// cache (tool/web/sw.js) and CrazyGames must not get one, so this file only
+// starts the game.
+_flutter.loader.load();

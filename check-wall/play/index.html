@@ -150,5 +150,27 @@
     </div>
   </aside>
 </main>
+<script>
+  // Keep the game on this device so it opens fast next time, also from the
+  // home screen (sw.js). The game frame sends its own files once it shows.
+  (function () {
+    if (!('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+    // Back from the home screen or another app: look for a newer version.
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'visible') return;
+      navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update().catch(function () {}); });
+    });
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        navigator.serviceWorker.ready.then(function (reg) {
+          var urls = [location.href].concat(performance.getEntriesByType('resource').map(function (e) { return e.name; }));
+          if (reg.active) reg.active.postMessage({ cacheUrls: urls });
+            reg.update().catch(function () {}); // a newer version? it downloads in the background
+        });
+      }, 3000);
+    });
+  })();
+</script>
 </body>
 </html>
