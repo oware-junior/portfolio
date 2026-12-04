@@ -111,12 +111,19 @@
     </div>
     <div class="card">
       <h2>PLAY ONLINE</h2>
-      <p>Tap <b>Online 1v1</b> to play people on phones and laptops. Make a <b>private room</b> and send the code to a friend, or sign in for <b>ranked</b> matches and the global leaderboard.</p>
+      <p>Tap <b>Online 1v1</b> to play people on phones and laptops. Make a <b>private room</b> and tap share to send a friend the invite link, or sign in for <b>ranked</b> matches and the global leaderboard.</p>
     </div>
   </aside>
 
   <div class="game">
-    <iframe src="app/" title="Check Wall game" allow="autoplay; fullscreen"></iframe>
+    <iframe id="game" src="app/" title="Check Wall game" allow="autoplay; fullscreen; clipboard-write"></iframe>
+    <script>
+      // Invite links (?room=ABCDE) are passed on to the game so it joins the room.
+      (function () {
+        var m = /[?&]room=([A-Za-z0-9]{5})(?:&|$)/.exec(location.search);
+        if (m) document.getElementById('game').src = 'app/?room=' + m[1].toUpperCase();
+      })();
+    </script>
   </div>
 
   <aside class="side right">
