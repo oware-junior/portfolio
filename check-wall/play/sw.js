@@ -4,7 +4,7 @@
 // iPhone / Android home screen) needs no downloads at all. Every build gets a
 // new VERSION (tool/web/build_site.sh); the browser sees the changed sw.js,
 // fetches that build's files in the background, and the next open uses them.
-const VERSION = '660010f0fdb3';
+const VERSION = '14f4c43e020e';
 const CACHE = 'checkwall-' + VERSION;
 const SCOPE = self.registration.scope;
 // Versioned files on Google's CDN: never change, safe to keep.
