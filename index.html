@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JlE73Ifq9THb3cYtKHCIZyfW1ZA+0ai+YPqFJiJwdQ0=' 'sha256-uYTKKfMwF9ST93+xIrrc+GairDLWkJDUzxdHIfJHx4o='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://i.postimg.cc; media-src 'self'; connect-src https://formspree.io; form-action https://formspree.io; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JlE73Ifq9THb3cYtKHCIZyfW1ZA+0ai+YPqFJiJwdQ0=' 'sha256-8KQ1clZo0P01v5//RbGTcfP2fq3SBGpSRaAg31ME3LY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://i.postimg.cc; media-src 'self'; connect-src https://formspree.io https://abacus.jasoncameron.dev; form-action https://formspree.io; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="description" content="Emmanuel Oware Junior Asirifi (Oware Junior) is a Computer Engineering student at GCTU, Ghana, building Flutter mobile apps, IoT projects and databases.">
     <meta name="author" content="Emmanuel Oware Junior Asirifi">
@@ -906,6 +906,26 @@
             text-decoration: underline;
         }
 
+        .views {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .views[hidden] {
+            display: none;
+        }
+
+        .views svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .views strong {
+            color: var(--footer-link);
+            font-weight: 600;
+        }
+
         /* ---------- Responsive ---------- */
 
         @media (max-width: 900px) {
@@ -1325,6 +1345,10 @@
     <footer class="site-footer">
         <div class="wrap">
             <p>&copy; <span id="year">2026</span> Emmanuel Oware Junior Asirifi</p>
+            <p class="views" id="views" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span><strong id="viewCount"></strong> visits</span>
+            </p>
             <p><a href="#home">Back to top</a></p>
         </div>
     </footer>
@@ -1473,6 +1497,38 @@
                     input.closest('.field') && input.closest('.field').classList.remove('invalid');
                 });
             });
+
+            // Visit counter: each browser adds one visit per day; repeat
+            // views that day only read the total. Local copies, previews and
+            // automated browsers never add to it.
+            (function () {
+                var COUNTER = 'https://abacus.jasoncameron.dev';
+                var KEY = 'oware-junior-portfolio/visits';
+                var views = document.getElementById('views');
+                var count = document.getElementById('viewCount');
+                var today = new Date().toISOString().slice(0, 10);
+                var lastCounted = null;
+                try { lastCounted = localStorage.getItem('lastVisit'); } catch (err) { /* storage blocked */ }
+
+                var isLive = location.hostname === 'oware-junior.github.io';
+                var add = isLive && !navigator.webdriver && lastCounted !== today;
+
+                fetch(COUNTER + (add ? '/hit/' : '/get/') + KEY, { credentials: 'omit', referrerPolicy: 'no-referrer' })
+                    .then(function (res) {
+                        if (!res.ok) throw new Error('Counter unavailable');
+                        return res.json();
+                    })
+                    .then(function (data) {
+                        var n = Number(data && data.value);
+                        if (!isFinite(n) || n < 0) return;
+                        if (add) {
+                            try { localStorage.setItem('lastVisit', today); } catch (err) { /* storage blocked */ }
+                        }
+                        count.textContent = n.toLocaleString('en-US');
+                        views.hidden = false;
+                    })
+                    .catch(function () { /* leave the counter hidden */ });
+            })();
         })();
     </script>
 </body>
