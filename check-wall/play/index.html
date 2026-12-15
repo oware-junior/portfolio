@@ -15,16 +15,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#05051A">
-<!-- Google AdSense (site verification; the ad column below once its ad unit exists). -->
+<!-- Google AdSense (site verification and the ad column below). -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3960268263986947" crossorigin="anonymous"></script>
 <meta name="google-adsense-account" content="ca-pub-3960268263986947">
 <link rel="canonical" href="https://oware-junior.github.io/portfolio/check-wall/play/">
 <!--
-  ADS (Google AdSense display ads in the side column, like chess.com).
-  Turned OFF until the AdSense account is active again and this site is
-  approved. To turn on: set ADS_ENABLED = true below, put the real ad unit
-  slot IDs in the <ins> tags, and add the AdSense script:
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3960268263986947" crossorigin="anonymous"></script>
+  ADS: one Google AdSense display unit ("Check Wall web side column") in the
+  side column on wide screens, like chess.com. Until Google fills it (site
+  review, no ad available, ad blocker) the column shows the house card.
 -->
 <style>
   :root {
@@ -69,11 +67,17 @@
   .game iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
   /* Ad column: a standard 300x600 "half page" unit, beside the game. */
   .ad { width: 300px; height: min(600px, 100%); }
-  .ad-placeholder {
-    width: 100%; height: calc(100% - 20px); border: 2px dashed var(--line); border-radius: 12px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-    color: var(--muted); font-size: 13px; text-align: center; padding: 20px;
+  .ad ins { display: block; width: 100%; overflow: hidden; }
+  .ad ins[data-ad-status="unfilled"] { display: none !important; }
+  .ad .ad-label { display: none; }
+  .ad.filled .ad-label { display: block; }
+  .ad.filled .house { display: none; }
+  .house {
+    border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+    padding: 20px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.5;
   }
+  .house b { display: block; color: var(--text); font-size: 17px; margin-bottom: 6px; }
+  .house a { display: inline-block; margin-top: 14px; }
   .ad-label { font-size: 11px; color: var(--muted); letter-spacing: 1px; margin-bottom: 4px; height: 16px; }
   /* Medium screens: drop the info column, keep game + a slimmer 160x600 ad. */
   @media (max-width: 1250px) {
@@ -149,18 +153,32 @@
   </div>
 
   <aside class="side right">
-    <div class="ad">
+    <div class="ad" id="ad">
       <div class="ad-label">ADVERTISEMENT</div>
-      <!-- Real ad (when enabled):
-      <ins class="adsbygoogle" style="display:block;width:300px;height:600px"
-           data-ad-client="ca-pub-3960268263986947" data-ad-slot="REPLACE_WITH_SLOT_ID"></ins>
-      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-      -->
-      <div class="ad-placeholder">
-        <b>Ad space · 300 × 600</b>
-        <span>Google AdSense display ads show here, beside the game, once the AdSense account is active again.</span>
+      <div class="house">
+        <b>Check Wall on Android</b>
+        Play offline, take your levels with you and challenge friends from your phone.
+        <br><a class="play-btn" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=com.juniorkofi.checkwall">Get it on Google Play</a>
       </div>
     </div>
+    <script>
+      (function () {
+        var box = document.getElementById('ad');
+        // Phones and small windows have no side column, so no ad is requested.
+        if (!box.offsetWidth) return;
+        var ins = document.createElement('ins');
+        ins.className = 'adsbygoogle';
+        ins.style.height = (window.innerHeight >= 660 ? 600 : 250) + 'px';
+        ins.setAttribute('data-ad-client', 'ca-pub-3960268263986947');
+        ins.setAttribute('data-ad-slot', '9429968031');
+        if (/^(localhost|127\.)/.test(location.hostname)) ins.setAttribute('data-adtest', 'on');
+        box.appendChild(ins);
+        new MutationObserver(function () {
+          box.classList.toggle('filled', ins.getAttribute('data-ad-status') === 'filled');
+        }).observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      })();
+    </script>
   </aside>
 </main>
 <script>
