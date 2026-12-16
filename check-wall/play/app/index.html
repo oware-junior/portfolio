@@ -128,45 +128,59 @@
       document.head.appendChild(s);
       window.adsbygoogle = window.adsbygoogle || [];
       var adBreak = function (o) { window.adsbygoogle.push(o); };
-      adBreak({ preloadAdBreaks: 'on', sound: 'on' }); // adConfig
-      function once(resolve, ms, fallback) {
-        var done = false;
-        var t = setTimeout(function () { finish(fallback); }, ms);
-        function finish(v) { if (done) return; done = true; clearTimeout(t); resolve(v); }
-        return finish;
+      // Google's script can stay silent for ever (site not approved yet, ad
+      // blocker, no signal). So the game only asks for an ad once Google says
+      // it is ready, and only waits while an ad is really on the screen:
+      // "Next level" must always open at once.
+      var ready = false;
+      adBreak({ preloadAdBreaks: 'on', sound: 'on', onReady: function () { ready = true; } }); // adConfig
+      var START_MS = 2500; // an ad that has not started by then is skipped
+      // Runs one ad break. [make] gets `started` (false = too late, show
+      // nothing) and `end`. Resolves once, with [fallback] if nothing came.
+      function run(maxMs, fallback, onStart, make) {
+        return new Promise(function (resolve) {
+          if (!ready) { resolve(fallback); return; }
+          var over = false, running = false;
+          var t = setTimeout(function () { end(fallback); }, START_MS);
+          function end(v) { if (over) return; over = true; clearTimeout(t); resolve(v); }
+          function started() {
+            if (over) return false;
+            if (running) return true;
+            running = true;
+            clearTimeout(t);
+            t = setTimeout(function () { end(fallback); }, maxMs);
+            try { onStart && onStart(); } catch (e) {}
+            return true;
+          }
+          try { adBreak(make(started, end)); } catch (e) { end(fallback); }
+        });
       }
       window.cwPortal = {
         gameplayStart: function () {},
         gameplayStop: function () {},
         // Between matches. Resolves when the ad is over or none was shown.
         midgame: function (onStart) {
-          return new Promise(function (resolve) {
-            var end = once(resolve, 90000);
-            try {
-              adBreak({
-                type: 'next', name: 'match_over',
-                beforeAd: function () { try { onStart && onStart(); } catch (e) {} },
-                adBreakDone: function () { end(); },
-              });
-            } catch (e) { end(); }
+          return run(90000, undefined, onStart, function (started, end) {
+            return {
+              type: 'next', name: 'match_over',
+              beforeAd: function () { started(); },
+              adBreakDone: function () { end(); },
+            };
           });
         },
         // The player asked for it ("Watch ad & try again" / undo): 'done' when
         // watched, 'dismissed' if closed early, 'error' when no ad was
         // available (ad blocker, no fill), so the game never gets stuck.
         rewarded: function (onStart) {
-          return new Promise(function (resolve) {
-            var end = once(resolve, 120000, 'error');
-            try {
-              adBreak({
-                type: 'reward', name: 'retry',
-                beforeAd: function () { try { onStart && onStart(); } catch (e) {} },
-                beforeReward: function (showAdFn) { showAdFn(); },
-                adViewed: function () { end('done'); },
-                adDismissed: function () { end('dismissed'); },
-                adBreakDone: function () { end('error'); },
-              });
-            } catch (e) { end('error'); }
+          return run(120000, 'error', onStart, function (started, end) {
+            return {
+              type: 'reward', name: 'retry',
+              beforeAd: function () { started(); },
+              beforeReward: function (showAdFn) { if (started()) showAdFn(); },
+              adViewed: function () { end('done'); },
+              adDismissed: function () { end('dismissed'); },
+              adBreakDone: function () { end('error'); },
+            };
           });
         },
         muted: function () { return false; },
